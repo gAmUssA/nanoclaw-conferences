@@ -100,7 +100,28 @@ def resolve(mail: dict, records: dict) -> tuple[str | None, str | None, dict | N
                 key == slug or str(record.get("cfp_url") or "").rstrip("/").endswith(f"/{slug}")
             ),
         )
-        return known or slug, subject, None if known else _new_sessionize_record(slug)
+        if known:
+            return known, subject, None
+        alias = re.fullmatch(r"(.+)-(?=[a-z]*[0-9])[a-z0-9]{5}", slug)
+        if alias:
+            prefix = alias[1]
+            matches = []
+            for key, record in records.items():
+                try:
+                    url = urllib.parse.urlsplit(str(record.get("cfp_url") or ""))
+                except ValueError:
+                    continue
+                host = url.hostname or ""
+                if host != "sessionize.com" and not host.endswith(".sessionize.com"):
+                    continue
+                names = (key.lower(), url.path.strip("/").split("/", 1)[0].lower())
+                if any(name == prefix or name.startswith(prefix + "-") for name in names):
+                    matches.append(key)
+            if len(matches) == 1:
+                return matches[0], subject, None
+            if matches:
+                return None, None, None
+        return slug, subject, _new_sessionize_record(slug)
     if "socallinuxexpo.org" in sender:
         title = subject[len(RECEIVED_PREFIX) :].strip() if ":" in subject else None
         known = _latest(

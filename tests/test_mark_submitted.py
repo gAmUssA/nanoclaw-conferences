@@ -94,6 +94,57 @@ def saved(owner, slug):
     return json.loads(owner.STATE.read_text())[slug]
 
 
+@pytest.mark.parametrize(
+    ("sender", "slug"),
+    [
+        ("devopscon-cm8cd", "devopscon-mlcon-ai-engineering-summit-2027"),
+        ("codemotion-roma-ph4yg", "codemotion-roma-2027"),
+        ("ai-fokus-yq9at", "ai-fokus-2027"),
+    ],
+)
+def test_sessionize_alias_updates_the_tracked_event(owner, sender, slug):
+    records = {slug: {"status": "open", "cfp_url": f"https://sessionize.com/{slug}"}}
+    confirmation = mail("alias", f"{sender}@events.sessionize.com", "A Talk")
+    updates, archive, unmatched = owner.plan([confirmation], records, TODAY)
+    assert list(updates) == [slug]
+    assert updates[slug]["status"] == "sent"
+    assert archive == [confirmation]
+    assert unmatched == []
+
+
+def test_sessionize_alias_matches_the_tracker_supported_subdomain(owner):
+    slug = "subevent-2027"
+    records = {
+        "unrelated": {"status": "open", "cfp_url": "https://[broken/event"},
+        slug: {"status": "open", "cfp_url": f"https://events.sessionize.com/{slug}"},
+    }
+    confirmation = mail("subdomain", "subevent-abc12@events.sessionize.com", "A Talk")
+    updates, archive, unmatched = owner.plan([confirmation], records, TODAY)
+    assert list(updates) == [slug]
+    assert archive == [confirmation]
+    assert unmatched == []
+
+
+def test_sessionize_city_slug_is_not_a_sender_alias(owner):
+    records = {
+        "devoxx-uk-2027": {"status": "open", "cfp_url": "https://sessionize.com/devoxx-uk-2027"}
+    }
+    confirmation = mail("city", "devoxx-paris@events.sessionize.com", "A Talk")
+    updates, archive, unmatched = owner.plan([confirmation], records, TODAY)
+    assert list(updates) == ["devoxx-paris"]
+    assert archive == [confirmation]
+    assert unmatched == []
+
+
+def test_ambiguous_sessionize_alias_leaves_the_confirmation_in_the_inbox(owner):
+    records = {
+        key: {"status": "open", "cfp_url": f"https://sessionize.com/{key}"}
+        for key in ("ai-fokus-2027", "ai-fokus-2028")
+    }
+    confirmation = mail("alias", "ai-fokus-yq9at@events.sessionize.com", "A Talk")
+    assert owner.plan([confirmation], records, TODAY) == ({}, [], [confirmation["from"]])
+
+
 def test_sessionize_confirmations_mark_the_event_with_every_talk_and_archive(owner):
     api = Gmail(
         [
