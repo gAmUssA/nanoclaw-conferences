@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.14 — 2026-11-29
+
+- Choose CFP talks from the current event limits (#128)
+
 ## 0.2.13 — 2026-11-29
 
 - fix(cfp): resolve unique Sessionize sender aliases (#127)
