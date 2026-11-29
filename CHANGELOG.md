@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.13 — 2026-11-29
+
+- fix(cfp): resolve unique Sessionize sender aliases (#127)
+
 ## 0.2.12 — 2026-11-29
 
 - fix(cfp): include visible page topics in scheduled evidence (#126)
