@@ -2,8 +2,8 @@
 
 Importable helper for relevance-gate.py. The caller runs ``--fetch-meta`` in
 a child with a 15-second wall deadline. Each hop pins a public DNS result,
-allows at most three redirects, and reads at most 256 KiB. Only description
-meta tags reach the classifier; an unavailable page supplies no description.
+allows at most three redirects, and reads at most 256 KiB. Bounded description and
+visible topic text reach the classifier. An unavailable page supplies no description.
 """
 
 from __future__ import annotations
@@ -18,15 +18,27 @@ from html.parser import HTMLParser
 MAX_BYTES = 262_144
 MAX_DESCRIPTION = 2_000
 FETCH_SECONDS = 15
+TEXT_TAGS = frozenset({"title", "p", "li", "h1", "h2", "h3", "h4", "h5", "h6"})
+SKIP_TAGS = frozenset({"script", "style", "nav", "footer", "template"})
 
 
 class DescriptionParser(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
         self.descriptions: dict[str, str] = {}
+        self.text: list[str] = []
+        self.remaining = MAX_DESCRIPTION
+        self.text_tag = ""
+        self.skipped: list[str] = []
 
     def handle_starttag(self, tag, attrs):
-        if tag.casefold() != "meta":
+        if tag in SKIP_TAGS:
+            self.skipped.append(tag)
+        if self.skipped:
+            return
+        if tag in TEXT_TAGS:
+            self.text_tag = tag
+        if tag != "meta":
             return
         values = {key.casefold(): value for key, value in attrs}
         key = (values.get("name") or values.get("property") or "").casefold()
@@ -34,8 +46,23 @@ class DescriptionParser(HTMLParser):
         if key in ("description", "og:description") and content:
             self.descriptions.setdefault(key, " ".join(content.split())[:MAX_DESCRIPTION])
 
+    def handle_endtag(self, tag):
+        if self.skipped:
+            if tag == self.skipped[-1]:
+                self.skipped.pop()
+        elif tag == self.text_tag:
+            self.text_tag = ""
+
+    def handle_data(self, data):
+        if not self.skipped and self.text_tag and self.remaining > 0:
+            text = " ".join(data.split())[: self.remaining]
+            if text:
+                self.text.append(text)
+                self.remaining -= len(text) + 1
+
     def description(self):
-        return self.descriptions.get("description") or self.descriptions.get("og:description", "")
+        meta = self.descriptions.get("description") or self.descriptions.get("og:description", "")
+        return " ".join(part for part in (meta, *self.text) if part)[:MAX_DESCRIPTION]
 
 
 def public_target(url: str):

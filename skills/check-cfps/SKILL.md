@@ -149,7 +149,7 @@ Country resolution and the verdict rules: `geo-gate.py` docstring.
 skills/check-cfps/references/jev-relevance.md
 ```
 
-Run its helper on every remaining candidate, including stored `open`/`approved` rows. Use the live speaker profile and local relevance criteria. Sessionize's universal API has no descriptions or tags; the helper combines existing metadata with bounded public website meta descriptions.
+Run its helper on every remaining candidate, including stored `open`/`approved` rows. Use the live speaker profile and local relevance criteria. Sessionize's universal API has no descriptions or tags; the helper combines existing metadata with bounded public website evidence from meta descriptions, headings, paragraphs and list items.
 
 - `open` → `status: "open"`, `bot_notes` = the helper's reason.
 - `dismiss` → `status: "dismissed"`, `bot_notes` = the helper's substantive reason, including scores.
