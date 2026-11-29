@@ -256,7 +256,8 @@ def test_website_returns_topics_without_a_meta_description(gate, monkeypatch):
     body = b"""
     <title>Event CFP</title>
     <nav><p>Navigation noise</p></nav>
-    <main><h1>Topics</h1><p>Data pipelines and <strong>stream processing</strong>.</p></main>
+    <main><h1>Topics</h1><ul><li>Data pipelines and <strong>stream processing</strong></li>
+    </ul></main>
     <script>scriptNoise()</script>
     """
     fake_website(gate, monkeypatch, [(200, body)])

@@ -18,7 +18,7 @@ from html.parser import HTMLParser
 MAX_BYTES = 262_144
 MAX_DESCRIPTION = 2_000
 FETCH_SECONDS = 15
-TEXT_TAGS = frozenset({"title", "p", "h1", "h2", "h3", "h4", "h5", "h6"})
+TEXT_TAGS = frozenset({"title", "p", "li", "h1", "h2", "h3", "h4", "h5", "h6"})
 SKIP_TAGS = frozenset({"script", "style", "nav", "footer", "template"})
 
 
