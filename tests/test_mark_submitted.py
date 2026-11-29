@@ -114,7 +114,10 @@ def test_sessionize_alias_updates_the_tracked_event(owner, sender, slug):
 
 def test_sessionize_alias_matches_the_tracker_supported_subdomain(owner):
     slug = "subevent-2027"
-    records = {slug: {"status": "open", "cfp_url": f"https://events.sessionize.com/{slug}"}}
+    records = {
+        "unrelated": {"status": "open", "cfp_url": "https://[broken/event"},
+        slug: {"status": "open", "cfp_url": f"https://events.sessionize.com/{slug}"},
+    }
     confirmation = mail("subdomain", "subevent-abc12@events.sessionize.com", "A Talk")
     updates, archive, unmatched = owner.plan([confirmation], records, TODAY)
     assert list(updates) == [slug]
