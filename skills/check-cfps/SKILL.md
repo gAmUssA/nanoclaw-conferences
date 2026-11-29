@@ -1,6 +1,6 @@
 ---
 name: check-cfps
-description: Finds open CFPs relevant to Baruch across Java/AI/developer conferences and maintains persistent CFP state (sent/dismissed/remind) in cfp-state.json. Use when Baruch asks about upcoming conferences, call for papers, speaking opportunities, CFP deadlines, or where to submit a talk proposal.
+description: Finds open CFPs relevant to Baruch across Java/AI/developer conferences and maintains persistent CFP state (sent/dismissed/remind) in cfp-state.json. Use when Baruch asks about upcoming conferences, call for papers, speaking opportunities, CFP deadlines, where to submit a talk proposal, or asks to submit to a named conference.
 ---
 
 # Check CFPs (with State Management)
@@ -23,9 +23,15 @@ Fetches open CFPs from multiple sources via `scripts/check-cfps-fetch.py`, appli
 
 The skill's write invariants (dedup-artifact ban, immutable `user_actioned`, dismissal-reason discipline, `last_verified` surfacing gate, no-silent-defer, budget-low-is-not-a-defer-reason) and the Step 5 verification-failure protocol (`_verify_failed`, `⚠️ STALE DATA` prefix, caller-visible counts) live in `references/contracts.md`. Read once, apply throughout.
 
-## Step 1 — Resume guard
+## Step 1 — Select the CFP workflow
 
-Run this first, before any other step. This pipeline can be interrupted mid-run by a token-limit continuation. To resume from disk instead of reconstructing the working set from chat history, open (or start) the run's checkpoint store:
+For an explicit interactive submission request to a named conference, read the submission row in the reference below, follow it, and finish here. Do not run discovery for this request.
+
+```text
+references/state-management.md
+```
+
+For discovery, start with the resume guard. This pipeline can be interrupted mid-run by a token-limit continuation. To resume from disk instead of reconstructing the working set from chat history, open (or start) the run's checkpoint store:
 
 ```bash
 python3 /home/node/.claude/skills/tessl__check-cfps/scripts/run-state.py begin
