@@ -108,7 +108,8 @@ def resolve(mail: dict, records: dict) -> tuple[str | None, str | None, dict | N
             matches = []
             for key, record in records.items():
                 url = urllib.parse.urlsplit(str(record.get("cfp_url") or ""))
-                if url.netloc.lower() not in {"sessionize.com", "www.sessionize.com"}:
+                host = url.hostname or ""
+                if host != "sessionize.com" and not host.endswith(".sessionize.com"):
                     continue
                 names = (key.lower(), url.path.strip("/").split("/", 1)[0].lower())
                 if any(name == prefix or name.startswith(prefix + "-") for name in names):
