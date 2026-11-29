@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.12 — 2026-11-29
+
+- fix(cfp): include visible page topics in scheduled evidence (#126)
+
 ## 0.2.11 — 2026-11-18
 
 - chore(renovate): drop the major update approval gate (#123)
