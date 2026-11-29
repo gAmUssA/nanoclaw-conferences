@@ -112,6 +112,17 @@ def test_sessionize_alias_updates_the_tracked_event(owner, sender, slug):
     assert unmatched == []
 
 
+def test_sessionize_city_slug_is_not_a_sender_alias(owner):
+    records = {
+        "devoxx-uk-2027": {"status": "open", "cfp_url": "https://sessionize.com/devoxx-uk-2027"}
+    }
+    confirmation = mail("city", "devoxx-paris@events.sessionize.com", "A Talk")
+    updates, archive, unmatched = owner.plan([confirmation], records, TODAY)
+    assert list(updates) == ["devoxx-paris"]
+    assert archive == [confirmation]
+    assert unmatched == []
+
+
 def test_ambiguous_sessionize_alias_leaves_the_confirmation_in_the_inbox(owner):
     records = {
         key: {"status": "open", "cfp_url": f"https://sessionize.com/{key}"}

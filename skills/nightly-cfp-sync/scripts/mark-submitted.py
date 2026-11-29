@@ -102,7 +102,7 @@ def resolve(mail: dict, records: dict) -> tuple[str | None, str | None, dict | N
         )
         if known:
             return known, subject, None
-        alias = re.fullmatch(r"(.+)-[a-z0-9]{5}", slug)
+        alias = re.fullmatch(r"(.+)-(?=[a-z]*[0-9])[a-z0-9]{5}", slug)
         if alias:
             prefix = alias[1]
             matches = []
