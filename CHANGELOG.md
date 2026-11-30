@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.17 — 2026-11-30
+
+- Keep CI on Python 3.11 with patch updates (#131)
+
 ## 0.2.16 — 2026-11-30
 
 - chore(deps): update non-major dependencies (#130)
