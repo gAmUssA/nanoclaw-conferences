@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.18 — 2026-11-30
+
+- ci: test decoder failure independently of Python nesting limits (#132)
+
 ## 0.2.17 — 2026-11-30
 
 - Keep CI on Python 3.11 with patch updates (#131)
