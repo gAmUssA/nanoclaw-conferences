@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.15 — 2026-11-30
+
+- test(plugin): verify shipped skill mounts without a rule (#129)
+
 ## 0.2.14 — 2026-11-29
 
 - Choose CFP talks from the current event limits (#128)
