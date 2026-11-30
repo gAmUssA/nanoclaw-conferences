@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.16 — 2026-11-30
+
+- chore(deps): update non-major dependencies (#130)
+
 ## 0.2.15 — 2026-11-30
 
 - test(plugin): verify shipped skill mounts without a rule (#129)
