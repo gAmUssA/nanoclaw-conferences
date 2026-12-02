@@ -3,7 +3,7 @@
 
 Input: stdin array of candidates with a nonempty slug. Extra fields are ignored.
 Reads the speaker profile and relevance criteria from the supplied local files.
-Fetches each website's bounded public meta description; existing descriptions
+Fetches bounded public meta descriptions and visible page topics; existing descriptions
 and tags are also evidence. One Noul and one Choice share each Jev request.
 The feature's stdlib HTTP adapter makes one request per candidate. Its
 recorded probabilities determine the route; provider labels are not gates.
