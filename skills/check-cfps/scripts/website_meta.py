@@ -28,7 +28,7 @@ class DescriptionParser(HTMLParser):
         self.descriptions: dict[str, str] = {}
         self.text: list[str] = []
         self.remaining = MAX_DESCRIPTION
-        self.text_tag = ""
+        self.text_tags: list[str] = []
         self.skipped: list[str] = []
 
     def handle_starttag(self, tag, attrs):
@@ -37,7 +37,7 @@ class DescriptionParser(HTMLParser):
         if self.skipped:
             return
         if tag in TEXT_TAGS:
-            self.text_tag = tag
+            self.text_tags.append(tag)
         if tag != "meta":
             return
         values = {key.casefold(): value for key, value in attrs}
@@ -50,11 +50,14 @@ class DescriptionParser(HTMLParser):
         if self.skipped:
             if tag == self.skipped[-1]:
                 self.skipped.pop()
-        elif tag == self.text_tag:
-            self.text_tag = ""
+        elif tag in TEXT_TAGS:
+            for index in range(len(self.text_tags) - 1, -1, -1):
+                if self.text_tags[index] == tag:
+                    del self.text_tags[index:]
+                    break
 
     def handle_data(self, data):
-        if not self.skipped and self.text_tag and self.remaining > 0:
+        if not self.skipped and self.text_tags and self.remaining > 0:
             text = " ".join(data.split())[: self.remaining]
             if text:
                 self.text.append(text)

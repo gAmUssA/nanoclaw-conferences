@@ -396,3 +396,20 @@ def test_incomplete_or_indeterminate_distributions_go_to_the_model(gate, values)
 def test_documented_rounded_distribution_is_usable(gate):
     values = {"core": 0.9, "adjacent": 0.06, "off_topic": 0.03, "not_dev": 0.01, "unknown": 0.01}
     assert gate.route(0.95, values) == "open"
+
+
+@pytest.mark.parametrize(
+    ("html", "expected"),
+    [
+        (
+            "<li><p>Preferred topics:</p>Java concurrency and JVM performance</li>",
+            "Preferred topics: Java concurrency and JVM performance",
+        ),
+        ("<li>Java<ul><li>Virtual threads</li></ul>JVM</li>Outside", "Java Virtual threads JVM"),
+        ("<li><p>Java</p><nav><p>Noise</p></nav>JVM</li>", "Java JVM"),
+    ],
+)
+def test_topic_parser_retains_enclosing_text_after_nested_tags(gate, html, expected):
+    parser = gate.website_meta.DescriptionParser()
+    parser.feed(html)
+    assert parser.description() == expected
