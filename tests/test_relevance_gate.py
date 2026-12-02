@@ -252,6 +252,21 @@ def test_website_uses_pinned_public_address_and_reads_a_bounded_preview(gate, mo
     assert all(conn.closed for conn in connections)
 
 
+def test_website_returns_topics_without_a_meta_description(gate, monkeypatch):
+    body = b"""
+    <title>Event CFP</title>
+    <nav><p>Navigation noise</p></nav>
+    <main><h1>Topics</h1><ul><li>Data pipelines and <strong>stream processing</strong></li>
+    </ul></main>
+    <script>scriptNoise()</script>
+    """
+    fake_website(gate, monkeypatch, [(200, body)])
+    result = gate.website_meta.fetch_description("http://conference.example")
+    assert "Data pipelines and stream processing" in result["description"]
+    assert "Navigation noise" not in result["description"]
+    assert "scriptNoise" not in result["description"]
+
+
 def test_redirects_are_revalidated_and_stop_before_private_connections(gate, monkeypatch):
     connections, pins = fake_website(gate, monkeypatch, [(302, b"", "http://127.0.0.1")])
     original = gate.website_meta.public_target
@@ -381,3 +396,20 @@ def test_incomplete_or_indeterminate_distributions_go_to_the_model(gate, values)
 def test_documented_rounded_distribution_is_usable(gate):
     values = {"core": 0.9, "adjacent": 0.06, "off_topic": 0.03, "not_dev": 0.01, "unknown": 0.01}
     assert gate.route(0.95, values) == "open"
+
+
+@pytest.mark.parametrize(
+    ("html", "expected"),
+    [
+        (
+            "<li><p>Preferred topics:</p>Java concurrency and JVM performance</li>",
+            "Preferred topics: Java concurrency and JVM performance",
+        ),
+        ("<li>Java<ul><li>Virtual threads</li></ul>JVM</li>Outside", "Java Virtual threads JVM"),
+        ("<li><p>Java</p><nav><p>Noise</p></nav>JVM</li>", "Java JVM"),
+    ],
+)
+def test_topic_parser_retains_enclosing_text_after_nested_tags(gate, html, expected):
+    parser = gate.website_meta.DescriptionParser()
+    parser.feed(html)
+    assert parser.description() == expected

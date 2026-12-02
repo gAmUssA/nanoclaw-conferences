@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.2.18 — 2026-11-30
+
+- ci: test decoder failure independently of Python nesting limits (#132)
+
+## 0.2.17 — 2026-11-30
+
+- Keep CI on Python 3.11 with patch updates (#131)
+
+## 0.2.16 — 2026-11-30
+
+- chore(deps): update non-major dependencies (#130)
+
+## 0.2.15 — 2026-11-30
+
+- test(plugin): verify shipped skill mounts without a rule (#129)
+
+## 0.2.14 — 2026-11-29
+
+- Choose CFP talks from the current event limits (#128)
+
+## 0.2.13 — 2026-11-29
+
+- fix(cfp): resolve unique Sessionize sender aliases (#127)
+
+## 0.2.12 — 2026-11-29
+
+- fix(cfp): include visible page topics in scheduled evidence (#126)
+
+## 0.2.11 — 2026-11-18
+
+- chore(renovate): drop the major update approval gate (#123)
+
+## 0.2.10 — 2026-11-18
+
+- chore(deps): make Renovate the only dependency scanner (#118)
+
 ## 0.2.9 — 2026-11-17
 
 - chore(deps): bump ruff from 0.17.3 to 0.17.4 (#115)

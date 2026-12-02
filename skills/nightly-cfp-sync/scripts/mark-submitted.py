@@ -84,8 +84,12 @@ def confirmations(api: Callable[..., dict]) -> list[dict]:
 
 
 def _sessionize_slug(url: str) -> str | None:
-    parsed = urllib.parse.urlparse(url)
-    if parsed.hostname not in {"sessionize.com", "www.sessionize.com"}:
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return None
+    host = parsed.hostname or ""
+    if host != "sessionize.com" and not host.endswith(".sessionize.com"):
         return None
     return parsed.path.strip("/").split("/")[0].lower()
 
@@ -114,7 +118,21 @@ def resolve(mail: dict, records: dict) -> tuple[str | None, str | None, dict | N
                 key == slug or _sessionize_slug(str(record.get("cfp_url") or "")) == slug
             ),
         )
-        return known, subject, None
+        if known:
+            return known, subject, None
+        alias = re.fullmatch(r"(.+)-(?=[a-z]*[0-9])[a-z0-9]{5}", slug)
+        if alias:
+            prefix = alias[1]
+            matches = []
+            for key, record in records.items():
+                name = _sessionize_slug(str(record.get("cfp_url") or ""))
+                if name and (name == prefix or name.startswith(prefix + "-")):
+                    matches.append(key)
+            if len(matches) == 1:
+                return matches[0], subject, None
+            if matches:
+                return None, None, None
+        return None, None, None
     if "socallinuxexpo.org" in sender:
         title = subject[len(RECEIVED_PREFIX) :].strip() if ":" in subject else None
         known = _unique(

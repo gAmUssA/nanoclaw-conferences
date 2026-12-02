@@ -14,19 +14,26 @@ Referenced from `check-cfps` SKILL.md ("State Management"). Full schema lives at
 
 ## User feedback actions
 
-Every row MUST also set `user_actioned: true`.
+Every state update below MUST also set `user_actioned: true`. Offering submission choices is not a state update.
 
 | User input | Action |
 |-----------|-------|
+| «подавай на [conf]» / "submit to [conf]" | Follow the proposal-selection flow below before submitting. |
 | "sent to [conf]" / "submitted to [conf]" | `status: sent`, `user_actioned: true`, update `updated` |
 | "not interested [conf]" / "skip [conf]" | `status: dismissed`, `user_actioned: true` |
 | "remind me [N] days before deadline [conf]" | `status: remind`, `remind_before_days: N`, `user_actioned: true` |
 | "remind me about [conf] in a week" | `status: remind`, `remind_before_days: 7`, `user_actioned: true` |
 | "show again [conf]" | remove entry from cfp-state.json (clears `user_actioned`) |
 
+### Select talks for this CFP
+
+1. Read the current CFP page, FAQ, or Sessionize event for its per-speaker proposal limit and tracks. Tell Viktor the verified limit, or say no limit is stated on the pages you could read. If the CFP could not be read, say so and stop before submission.
+2. Match the current-season talk catalog against this CFP's tracks. Offer each fitting proposal up to the cap in an `owner.answer.v1` card, with «Все подходящие» as the default for the offered set. Never reuse the last conference's set. If none fit, tell Viktor and stop.
+3. Submit only after Viktor selects. Preserve any co-speakers recorded for the selected talk in Viktor's current catalog; do not add co-speakers from another owner's examples. Record confirmed submissions using the sent action above.
+
 ## Calibration
 
-Record Baruch's dismissal reason in `baruch_notes`. When a deadline expires with `status: "open"`, ask if he submitted and record the outcome. When Baruch restores a bot-dismissed CFP, note it in `baruch_notes` for future calibration.
+Record Viktor's dismissal reason in `baruch_notes`. When a deadline expires with `status: "open"`, ask if he submitted and record the outcome. When Viktor restores a bot-dismissed CFP, note it in `baruch_notes` for future calibration.
 
 ## Priority interests
 
