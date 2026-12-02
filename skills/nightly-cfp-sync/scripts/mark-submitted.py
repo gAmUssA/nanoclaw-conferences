@@ -125,15 +125,8 @@ def resolve(mail: dict, records: dict) -> tuple[str | None, str | None, dict | N
             prefix = alias[1]
             matches = []
             for key, record in records.items():
-                try:
-                    url = urllib.parse.urlsplit(str(record.get("cfp_url") or ""))
-                except ValueError:
-                    continue
-                host = url.hostname or ""
-                if host != "sessionize.com" and not host.endswith(".sessionize.com"):
-                    continue
-                names = (key.lower(), url.path.strip("/").split("/", 1)[0].lower())
-                if any(name == prefix or name.startswith(prefix + "-") for name in names):
+                name = _sessionize_slug(str(record.get("cfp_url") or ""))
+                if name and (name == prefix or name.startswith(prefix + "-")):
                     matches.append(key)
             if len(matches) == 1:
                 return matches[0], subject, None
