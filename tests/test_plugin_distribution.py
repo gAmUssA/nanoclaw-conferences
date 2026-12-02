@@ -17,14 +17,14 @@ def test_renovate_updates_do_not_require_dashboard_approval():
     assert config["prConcurrentLimit"] == 5
 
 
-def test_publish_workflow_pin_has_renovate_tracking_ref():
+def test_fork_never_publishes_to_the_upstream_tessl_namespace():
     workflow = (REPO_ROOT / ".github/workflows/publish.yml").read_text()
-    # Renovate disables bare SHA references without a branch or tag comment.
     assert re.search(
-        r"uses: jbaruch/coding-policy/\.github/workflows/publish-plugin\.yml"
-        r"@[0-9a-f]{40}[ \t]+#[ \t]+\S+",
+        r"(?m)^  publish:\n    if: github\.repository_owner == 'jbaruch'\n    uses:",
         workflow,
-    ), "The publish workflow SHA needs a branch/tag comment for Renovate renewal"
+    ), "The fork must keep upstream registry publication disabled"
+    manifest = json.loads((REPO_ROOT / ".tessl-plugin/plugin.json").read_text())
+    assert manifest["name"] == "jbaruch/nanoclaw-conferences"
 
 
 def test_renovate_config_is_excluded_from_plugin():
